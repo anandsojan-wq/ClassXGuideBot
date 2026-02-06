@@ -2,15 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ClassX GuideBot</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* Theme Variables matching your Dashboard */
             --bg-color: #6c5ce7;
             --bg-pattern: #a29bfe;
-            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-bg: rgba(255, 255, 255, 0.95);
             --text-main: #2d3436;
             --btn-yellow: #f9d976;
             --user-bubble: #f9d976;
@@ -21,30 +20,40 @@
             margin: 0;
             font-family: 'Poppins', sans-serif;
             background-color: var(--bg-color);
-            /* Polka Dot Pattern */
             background-image: radial-gradient(var(--bg-pattern) 15%, transparent 15%);
             background-size: 25px 25px;
-            height: 100vh;
+            /* Use dvh to handle mobile browser bars correctly */
+            height: 100dvh;
             display: flex;
             justify-content: center;
             align-items: center;
-            overflow: hidden; /* Prevent body scrolling */
+            overflow: hidden;
         }
 
-        /* Main Glass Container */
         .chat-container {
-            width: 95%;
+            width: 100%;
             max-width: 450px;
-            height: 90vh;
+            /* Full height on mobile minus a little padding */
+            height: 100%; 
+            max-height: 100dvh;
             background: var(--glass-bg);
             backdrop-filter: blur(12px);
-            border-radius: 24px;
-            border: 3px solid var(--text-main);
-            box-shadow: 10px 10px 0 rgba(0,0,0,0.15);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             position: relative;
+            /* Border radius only on larger screens */
+            border-radius: 0;
+        }
+
+        /* Add curve only on desktop/tablet */
+        @media (min-width: 450px) {
+            .chat-container {
+                height: 90vh;
+                border-radius: 24px;
+                border: 3px solid var(--text-main);
+                box-shadow: 10px 10px 0 rgba(0,0,0,0.15);
+            }
         }
 
         /* --- Header --- */
@@ -55,6 +64,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-shrink: 0; /* Prevents header from shrinking */
             z-index: 10;
         }
         
@@ -90,25 +100,22 @@
             gap: 15px;
             scroll-behavior: smooth;
             background-color: rgba(255,255,255,0.4);
+            /* Important for mobile scrolling */
+            -webkit-overflow-scrolling: touch; 
         }
 
-        /* Scrollbar Styling */
-        .chat-box::-webkit-scrollbar { width: 6px; }
-        .chat-box::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
-
-        /* --- Message Bubbles --- */
         .message {
-            max-width: 80%;
+            max-width: 85%;
             padding: 12px 16px;
             border-radius: 16px;
-            font-size: 14px;
+            font-size: 15px; /* Slightly larger text */
             font-weight: 500;
             line-height: 1.5;
             position: relative;
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: popIn 0.3s ease-out;
             word-wrap: break-word;
         }
-        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
         .msg-ai {
             align-self: flex-start;
@@ -124,7 +131,7 @@
             color: var(--text-main);
             border: 2px solid var(--text-main);
             border-bottom-right-radius: 4px;
-            box-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+            box-shadow: 3px 3px 0 rgba(0,0,0,0.1);
         }
 
         /* --- Input Area --- */
@@ -135,6 +142,8 @@
             display: flex;
             gap: 10px;
             align-items: center;
+            flex-shrink: 0; /* Keeps input at bottom */
+            padding-bottom: max(15px, env(safe-area-inset-bottom)); /* For iPhone Home Bar */
         }
 
         input {
@@ -147,6 +156,8 @@
             outline: none;
             background: #f1f2f6;
             transition: 0.2s;
+            /* CRITICAL FIX: 16px font prevents iOS zoom */
+            font-size: 16px; 
         }
         input:focus { background: white; border-color: #6c5ce7; }
         
@@ -159,15 +170,13 @@
             height: 50px;
             cursor: pointer;
             font-size: 20px;
-            transition: 0.1s;
             display: flex; align-items: center; justify-content: center;
         }
-        .send-btn:active { transform: scale(0.95); }
-
+        
         /* --- Typing Indicator --- */
         .typing { 
             font-size: 12px; color: #636e72; 
-            margin-left: 10px; margin-bottom: 5px; 
+            margin-left: 20px; margin-bottom: 5px; 
             display: none; font-weight: 800; 
             text-transform: uppercase; letter-spacing: 1px;
         }
@@ -183,16 +192,15 @@
     <div class="chat-container">
         <div class="chat-header">
             <div class="header-title">
-                <span style="font-size: 24px;">🤖</span> ClassX GuideBot
+                <span style="font-size: 24px;">🤖</span> GuideBot
             </div>
-            
             <a href="https://your-main-dashboard.vercel.app" class="back-btn">Go Back</a>
         </div>
 
         <div class="chat-box" id="chat-box">
             <div class="message msg-ai">
-                Hello! 👋 I am your private tutor, developed by ICM Education to help you ace your CBSE Board Exams.<br><br>
-                Feel free to ask me anything regarding <b>Social Science, Maths, or Science!</b>
+                Hello! 👋 I am your private tutor, developed by ICM Education.<br><br>
+                Ask me anything about <b>Social Science</b>! (More subjects coming soon).
             </div>
         </div>
 
@@ -201,7 +209,7 @@
         </div>
 
         <div class="input-area">
-            <input type="text" id="user-input" placeholder="Type your doubt here..." autocomplete="off">
+            <input type="text" id="user-input" placeholder="Type here..." autocomplete="off">
             <button class="send-btn" onclick="sendMessage()">➤</button>
         </div>
     </div>
@@ -211,12 +219,11 @@
         const userInput = document.getElementById('user-input');
         const typingIndicator = document.getElementById('typing-indicator');
 
-        // ✅ YOUR API KEY IS CONNECTED HERE
+        // ✅ FIXED: Updated API Key and Model
         const API_KEY = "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"; 
 
         let knowledgeBase = [];
 
-        // 1. Load the Knowledge Base (Textbook Data)
         async function loadKnowledge() {
             try {
                 const response = await fetch('knowledge.json');
@@ -224,12 +231,11 @@
                 console.log("Textbook Loaded:", knowledgeBase.length + " chapters");
             } catch (error) {
                 console.error("Could not load knowledge.json", error);
-                addMessage("⚠️ Error: I cannot read the textbook file (knowledge.json). Make sure it is in the same folder!", 'ai');
+                addMessage("⚠️ Error: I cannot read the textbook file (knowledge.json).", 'ai');
             }
         }
         loadKnowledge();
 
-        // Allow sending with "Enter" key
         userInput.addEventListener('keypress', function (e) {
             if (e.key === 'Enter') sendMessage();
         });
@@ -238,45 +244,34 @@
             const text = userInput.value.trim();
             if (text === "") return;
 
-            // 1. Show User Message
             addMessage(text, 'user');
-            userInput.value = ""; // Clear input
-
-            // 2. Show "Thinking..."
+            userInput.value = ""; 
             typingIndicator.style.display = 'block';
             chatBox.scrollTop = chatBox.scrollHeight;
 
-            // --- RAG LOGIC (Search + AI) ---
-            
-            // Step A: Search for relevant context in your JSON
+            // --- RAG LOGIC ---
             let context = "";
             const lowerQuery = text.toLowerCase();
             
-            // Find chunks where keywords match the user's question
             const relevantChunks = knowledgeBase.filter(item => {
                 const words = item.keywords.split(" ");
                 return words.some(word => lowerQuery.includes(word));
             });
 
             if (relevantChunks.length > 0) {
-                // Found matching chapters! Use them.
                 context = "Here is valid information from the NCERT textbook:\n" + 
                           relevantChunks.map(c => c.content).join("\n\n");
             } else {
-                // No match found in your JSON
-                context = "No specific textbook context found for this topic. Answer using general Class 10 CBSE knowledge.";
+                context = "No specific textbook context found. Answer generally for Class 10.";
             }
 
-            // Step B: Prepare the Prompt for the AI
             const messages = [
                 {
                     role: "system",
-                    content: `You are 'ClassX GuideBot', a private tutor by ICM Education. 
-                    Use the provided TEXTBOOK CONTEXT to answer the student's question accurately. 
+                    content: `You are 'ClassX GuideBot'. Use the provided TEXTBOOK CONTEXT to answer. 
                     If the answer is in the context, stick to it. 
-                    If not, provide a helpful, exam-focused answer for a CBSE Class 10 student.
-                    Keep answers concise (bullet points are good).
-                    Be encouraging and polite.`
+                    If not, provide a general helpful answer for Class 10 CBSE.
+                    Keep answers short and exam-focused.`
                 },
                 {
                     role: "user",
@@ -284,7 +279,6 @@
                 }
             ];
 
-            // Step C: Call the AI (Groq/Llama 3)
             try {
                 const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
                     method: "POST",
@@ -293,22 +287,18 @@
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        model: "llama3-8b-8192", // Fast, open-source model
+                        // ✅ FIXED: Switched to the new, supported model
+                        model: "llama-3.3-70b-versatile",
                         messages: messages,
-                        temperature: 0.6 // Lower = more focused/accurate
+                        temperature: 0.6 
                     })
                 });
 
                 const data = await response.json();
                 
-                // Check if API key is wrong or quota exceeded
-                if (data.error) {
-                    throw new Error(data.error.message);
-                }
+                if (data.error) { throw new Error(data.error.message); }
 
                 const aiReply = data.choices[0].message.content;
-
-                // Hide typing & Show Answer
                 typingIndicator.style.display = 'none';
                 addMessage(aiReply, 'ai');
 
@@ -322,12 +312,8 @@
         function addMessage(text, sender) {
             const div = document.createElement('div');
             div.classList.add('message', sender === 'user' ? 'msg-user' : 'msg-ai');
-            
-            // Convert **bold** text to HTML bold
             let formattedText = text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
-            // Convert newlines to breaks
             formattedText = formattedText.replace(/\n/g, '<br>');
-            
             div.innerHTML = formattedText;
             chatBox.appendChild(div);
             chatBox.scrollTop = chatBox.scrollHeight;
